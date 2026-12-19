@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.Erzus.app",
+  "appName": "Erzus",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
