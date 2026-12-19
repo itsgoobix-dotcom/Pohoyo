@@ -55,5 +55,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mobile-3D-Studio-APK
+          name: Erzus
           path: android/app/build/outputs/apk/debug/app-debug.apk
