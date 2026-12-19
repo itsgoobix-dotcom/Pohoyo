@@ -193,3 +193,35 @@ footer {
     font-size: 9px;
   }
 }
+.model-button,
+.selection-modes button {
+  min-height: 36px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-light);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.model-button {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.selection-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 9px;
+}
+
+.selection-modes button.active-tool {
+  background: #356fc0;
+  border-color: #5799f2;
+}
+
+.model-button:active,
+.selection-modes button:active {
+  border-color: var(--orange);
+}
