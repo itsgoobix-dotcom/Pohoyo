@@ -3,12 +3,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#17181b">
-  <title>Erzu - 3D Studio</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#202126">
+  <title>Erzu 3D Studio</title>
   <link rel="stylesheet" href="style.css">
-
   <script type="importmap">
   {
     "imports": {
@@ -20,154 +18,81 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">E</span>
-      <span>ERZU</span>
-    </div>
-
-    <div class="workspace-label">
-      <span class="online-dot"></span>
-      3D Workspace
-    </div>
-
+    <div class="brand"><span class="brand-icon">E</span> ERZU</div>
+    <div class="project-name">Untitled <span class="saved-dot"></span></div>
     <div class="top-actions">
-      <span class="version-label">BETA</span>
+      <button id="undoButton" class="icon-button" aria-label="Undo">↶</button>
+      <button id="redoButton" class="icon-button" aria-label="Redo">↷</button>
+      <button id="settingsButton" class="icon-button" aria-label="Settings">⚙</button>
     </div>
   </header>
 
-  <main class="editor">
-    <section class="viewport-panel">
-      <div id="viewport">
-        <div class="viewport-info">
-          <span class="viewport-title">User Perspective</span>
-          <span id="status">Starting Erzu...</span>
-        </div>
-
-        <div class="axis-legend">
-          <span class="axis-x">X</span>
-          <span class="axis-y">Y</span>
-          <span class="axis-z">Z</span>
-        </div>
+  <main id="workspace">
+    <section id="viewport">
+      <div class="viewport-hud">
+        <span id="status">OBJECT MODE</span>
+        <span class="view-label">USER PERSPECTIVE</span>
       </div>
 
-      <aside class="left-toolbar tools">
-        <div class="toolbar-group">
-          <button id="selectTool" class="tool-button" title="Select" aria-label="Select">
-            <span>➤</span>
-          </button>
-          <button id="moveTool" class="tool-button active-tool" title="Move" aria-label="Move">
-            <span>✥</span>
-          </button>
-          <button id="rotateTool" class="tool-button" title="Rotate" aria-label="Rotate">
-            <span>⟳</span>
-          </button>
-          <button id="scaleTool" class="tool-button" title="Scale" aria-label="Scale">
-            <span>□</span>
-          </button>
-        </div>
+      <nav class="tool-rail">
+        <button id="selectTool" class="tool active" title="Select">⌖</button>
+        <button id="moveTool" class="tool" title="Move">✥</button>
+        <button id="rotateTool" class="tool" title="Rotate">⟳</button>
+        <button id="scaleTool" class="tool" title="Scale">⤢</button>
+        <div class="rail-separator"></div>
+        <button id="addCube" class="tool" title="Add Cube">⬡</button>
+        <button id="addSphere" class="tool" title="Add Sphere">◉</button>
+        <button id="addCylinder" class="tool" title="Add Cylinder">⬭</button>
+        <div class="rail-separator"></div>
+        <button id="editModeButton" class="tool edit-tool" title="Edit Mode">✎</button>
+        <button id="deleteObject" class="tool delete-tool" title="Delete">⌫</button>
+      </nav>
 
-        <div class="toolbar-divider"></div>
+      <div class="axis-widget">
+        <span class="axis-z">Z</span>
+        <span class="axis-y">Y</span>
+        <span class="axis-x">X</span>
+      </div>
 
-        <div class="toolbar-group">
-          <button id="addCube" class="tool-button" title="Add Cube" aria-label="Add Cube">
-            <span>＋</span>
-          </button>
-          <button id="addSphere" class="tool-button" title="Add Sphere" aria-label="Add Sphere">
-            <span>◯</span>
-          </button>
-          <button id="addCylinder" class="tool-button" title="Add Cylinder" aria-label="Add Cylinder">
-            <span>⬭</span>
-          </button>
-          <button id="deleteObject" class="tool-button danger" title="Delete selected object" aria-label="Delete">
-            <span>▤</span>
-          </button>
-        </div>
-      </aside>
-
-      <div class="viewport-bottom-label">
-        <span>OBJECT MODE</span>
-        <span>·</span>
-        <span>ERZU 3D VIEW</span>
+      <div class="viewport-footer">
+        <span id="modeLabel">OBJECT MODE</span>
+        <span> | </span>
+        <span>ERZU VIEWPORT</span>
       </div>
     </section>
 
-    <aside class="right-panel">
-      <div class="panel-heading">
-        <span>SCENE</span>
-        <span class="panel-dot"></span>
+    <aside id="sidePanel">
+      <div class="panel-tabs">
+        <button id="outlinerTab" class="panel-tab active">OUTLINER</button>
+        <button id="propertiesTab" class="panel-tab">PROPERTIES</button>
       </div>
 
-      <section class="panel-section">
-        <h2>ADD OBJECT</h2>
-        <div class="add-grid">
-          <button id="addCube" class="add-button" disabled>
-            <span class="add-icon">□</span>
-            Cube
-          </button>
-          <button id="addSphere" class="add-button" disabled>
-            <span class="add-icon">◯</span>
-            Sphere
-          </button>
-          <button id="addCylinder" class="add-button" disabled>
-            <span class="add-icon">⬭</span>
-            Cylinder
-          </button>
-        </div>
+      <section id="outlinerPanel" class="panel-content">
+        <div class="panel-title">SCENE COLLECTION</div>
+        <div id="objectList" class="object-list"></div>
       </section>
 
-      <section class="panel-section">
-  <h2>MODELING</h2>
-
-  <button id="editModeButton" class="model-button">Enter Edit Mode</button>
-
-  <div id="editTools" class="edit-tools" hidden>
-    <div class="selection-modes">
-      <button id="vertexMode">Vertex</button>
-      <button id="edgeMode">Edge</button>
-      <button id="faceMode" class="active-tool">Face</button>
-    </div>
-
-    <button id="extrudeTool" class="model-button">Extrude</button>
-    <button id="insetTool" class="model-button">Inset</button>
-    <button id="bevelTool" class="model-button">Bevel</button>
-    <button id="subdivideTool" class="model-button">Subdivide</button>
-  </div>
-</section>
-
-<section class="panel-section">
-  <h2>TRANSFORM</h2>
-  <div id="objectInfo" class="object-info">No object selected</div>
-</section>
-      
-      <section class="panel-section">
-        <h2>WORKSPACE</h2>
-        <div class="workspace-card">
-          <span class="workspace-icon">◆</span>
-          <div>
-            <strong>Scene Collection</strong>
-            <small>3D objects</small>
-          </div>
+      <section id="propertiesPanel" class="panel-content" hidden>
+        <div class="panel-title">TRANSFORM</div>
+        <div id="objectInfo" class="transform-info">Select an object</div>
+        <div class="panel-title modeling-title">EDIT MODE</div>
+        <div class="edit-options">
+          <button id="vertexMode" class="mode-button">•</button>
+          <button id="edgeMode" class="mode-button">／</button>
+          <button id="faceMode" class="mode-button active">▰</button>
         </div>
-      </section>
-
-      <section class="panel-section coming-soon">
-        <h2>MORE TOOLS</h2>
-        <p>Modeling, materials, AI and export tools are coming to Erzu.</p>
+        <button id="extrudeTool" class="action-button">EXTRUDE FACE</button>
+        <button id="insetTool" class="action-button">INSET FACE</button>
+        <button id="bevelTool" class="action-button">BEVEL</button>
       </section>
     </aside>
   </main>
 
-  <footer class="timeline">
-    <div class="timeline-controls">
-      <span class="timeline-play">▶</span>
-      <span class="timeline-label">TIMELINE</span>
-    </div>
-
-    <div class="timeline-track">
-      <span class="frame-number">1</span>
-      <div class="timeline-line"></div>
-      <span class="frame-end">120</span>
-    </div>
+  <footer class="bottom-bar">
+    <button id="objectModeButton" class="mode-switch active">OBJECT</button>
+    <button id="editModeFooter" class="mode-switch">EDIT</button>
+    <div class="timeline"><span></span></div>
+    <button id="collapsePanel" class="icon-button" aria-label="Toggle panel">▤</button>
   </footer>
 
   <script type="module" src="app.js"></script>
