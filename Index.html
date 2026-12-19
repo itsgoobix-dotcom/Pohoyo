@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17191f">
+  <title>Mobile 3D Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">◈ Mobile 3D Studio</div>
+    <button id="addCube">＋ Cube</button>
+    <button id="addSphere">＋ Sphere</button>
+    <button id="addCylinder">＋ Cylinder</button>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport" id="viewport">
+      <div class="viewport-label">3D VIEWPORT</div>
+      <div class="hint">Drag to rotate · Pinch to zoom</div>
+    </section>
+
+    <aside class="tools">
+      <h3>TOOLS</h3>
+      <button id="moveTool">↔ Move</button>
+      <button id="rotateTool">⟳ Rotate</button>
+      <button id="scaleTool">⤢ Scale</button>
+      <button id="deleteObject">✕ Delete</button>
+      <hr>
+      <h3>OBJECT</h3>
+      <div id="objectInfo">No object selected</div>
+    </aside>
+  </main>
+
+  <footer>
+    <span id="status">Ready</span>
+    <span>Mobile 3D Studio · Alpha</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
