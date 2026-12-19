@@ -116,10 +116,29 @@
       </section>
 
       <section class="panel-section">
-        <h2>TRANSFORM</h2>
-        <div id="objectInfo" class="object-info">No object selected</div>
-      </section>
+  <h2>MODELING</h2>
 
+  <button id="editModeButton" class="model-button">Enter Edit Mode</button>
+
+  <div id="editTools" class="edit-tools" hidden>
+    <div class="selection-modes">
+      <button id="vertexMode">Vertex</button>
+      <button id="edgeMode">Edge</button>
+      <button id="faceMode" class="active-tool">Face</button>
+    </div>
+
+    <button id="extrudeTool" class="model-button">Extrude</button>
+    <button id="insetTool" class="model-button">Inset</button>
+    <button id="bevelTool" class="model-button">Bevel</button>
+    <button id="subdivideTool" class="model-button">Subdivide</button>
+  </div>
+</section>
+
+<section class="panel-section">
+  <h2>TRANSFORM</h2>
+  <div id="objectInfo" class="object-info">No object selected</div>
+</section>
+      
       <section class="panel-section">
         <h2>WORKSPACE</h2>
         <div class="workspace-card">
