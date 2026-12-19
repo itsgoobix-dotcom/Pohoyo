@@ -1,128 +1,93 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-
-// MOBILE 3D STUDIO
-// Main 3D engine
+import { TransformControls } from "three/addons/controls/TransformControls.js";
 
 const viewport = document.getElementById("viewport");
 const status = document.getElementById("status");
 const objectInfo = document.getElementById("objectInfo");
 
-let selectedObject = null;
-let currentTool = "select";
-let objectCount = 0;
-
-// Scene
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x171a22);
+scene.background = new THREE.Color(0x292a2d);
 
-// Camera
-const camera = new THREE.PerspectiveCamera(
-  60,
-  1,
-  0.1,
-  1000
-);
-
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
 camera.position.set(6, 5, 8);
 
-// Renderer
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  alpha: false
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.style.touchAction = "none";
 viewport.appendChild(renderer.domElement);
 
-// Camera controls
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.target.set(0, 0, 0);
-controls.enablePan = true;
-controls.minDistance = 2;
-controls.maxDistance = 40;
-controls.update();
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.07;
+orbit.target.set(0, 0, 0);
+orbit.minDistance = 2;
+orbit.maxDistance = 50;
+orbit.update();
 
-// Lighting
-const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
-scene.add(ambientLight);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 2));
 
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.position.set(5, 10, 7);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(5, 9, 7);
 sun.castShadow = true;
 scene.add(sun);
 
-// Grid
-const grid = new THREE.GridHelper(40, 40, 0x777799, 0x343946);
+const grid = new THREE.GridHelper(40, 40, 0x777777, 0x454545);
+grid.position.y = -0.76;
 scene.add(grid);
 
-// Ground
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({
-    color: 0x171a22,
-    roughness: 1
-  })
-);
+const axes = new THREE.AxesHelper(5);
+axes.position.y = -0.75;
+scene.add(axes);
 
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.015;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// Object collection
 const objects = [];
+let selectedObject = null;
+let objectCount = 0;
+let currentTool = "move";
 
-function updateStatus(message) {
-  status.textContent = message;
+const transform = new TransformControls(camera, renderer.domElement);
+transform.setMode("translate");
+transform.setSpace("world");
+transform.setSize(0.9);
+scene.add(transform.getHelper());
+
+transform.addEventListener("dragging-changed", event => {
+  orbit.enabled = !event.value;
+});
+
+transform.addEventListener("objectChange", updateObjectInfo);
+
+function setStatus(message) {
+  if (status) status.textContent = message;
 }
 
-function updateObjectInfo() {
-  if (!selectedObject) {
-    objectInfo.textContent = "No object selected";
-    return;
-  }
-
-  const p = selectedObject.position;
-  const r = selectedObject.rotation;
-  const s = selectedObject.scale;
-
-  objectInfo.innerHTML = `
-    <strong>${selectedObject.name}</strong><br>
-    Position<br>
-    X: ${p.x.toFixed(2)}<br>
-    Y: ${p.y.toFixed(2)}<br>
-    Z: ${p.z.toFixed(2)}<br><br>
-    Rotation<br>
-    X: ${THREE.MathUtils.radToDeg(r.x).toFixed(1)}°<br>
-    Y: ${THREE.MathUtils.radToDeg(r.y).toFixed(1)}°<br>
-    Z: ${THREE.MathUtils.radToDeg(r.z).toFixed(1)}°<br><br>
-    Scale<br>
-    X: ${s.x.toFixed(2)}<br>
-    Y: ${s.y.toFixed(2)}<br>
-    Z: ${s.z.toFixed(2)}
-  `;
-}
-
-function createMaterial() {
+function makeMaterial(color = 0x999da5) {
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color().setHSL(
-      Math.random(),
-      0.55,
-      0.58
-    ),
-    roughness: 0.65,
-    metalness: 0.05
+    color,
+    roughness: 0.72,
+    metalness: 0.04
   });
 }
 
-// Add objects
-function addObject(type) {
+function addEdgeOutline(mesh) {
+  const edgeGeometry = new THREE.EdgesGeometry(mesh.geometry);
+  const edgeMaterial = new THREE.LineBasicMaterial({
+    color: 0x292929,
+    transparent: true,
+    opacity: 0.8
+  });
+
+  const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+  edges.name = "meshEdges";
+  mesh.add(edges);
+  mesh.userData.edgeLines = edges;
+}
+
+function addObject(type, initial = false) {
   let geometry;
 
   if (type === "Cube") {
@@ -135,208 +100,179 @@ function addObject(type) {
 
   if (!geometry) return;
 
-  const mesh = new THREE.Mesh(geometry, createMaterial());
-
+  const mesh = new THREE.Mesh(geometry, makeMaterial());
   objectCount++;
   mesh.name = type + "_" + objectCount;
-  mesh.position.set(0, 0.8, 0);
+  mesh.position.set(0, 0, 0);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
+  addEdgeOutline(mesh);
   scene.add(mesh);
   objects.push(mesh);
 
   selectObject(mesh);
-  updateStatus(type + " added");
+  setStatus(initial ? "Erzu workspace ready" : type + " added");
 }
 
-// Selection
-function selectObject(object) {
-  if (selectedObject) {
-    selectedObject.material.emissive.setHex(0x000000);
-  }
+function selectObject(mesh) {
+  selectedObject = mesh;
 
-  selectedObject = object;
-
-  if (selectedObject) {
-    selectedObject.material.emissive.setHex(0x292044);
-    updateStatus("Selected: " + selectedObject.name);
+  if (mesh) {
+    transform.attach(mesh);
+    setStatus("Selected: " + mesh.name);
+  } else {
+    transform.detach();
+    setStatus("Nothing selected");
   }
 
   updateObjectInfo();
 }
 
-// Delete
-function deleteSelected() {
+function updateObjectInfo() {
+  if (!objectInfo) return;
+
   if (!selectedObject) {
-    updateStatus("Select an object first");
+    objectInfo.textContent = "No object selected";
     return;
   }
 
+  const p = selectedObject.position;
+  const r = selectedObject.rotation;
+  const s = selectedObject.scale;
+
+  objectInfo.innerHTML = `
+    <strong>${selectedObject.name}</strong><br><br>
+    <b>POSITION</b><br>
+    X: ${p.x.toFixed(2)}<br>
+    Y: ${p.y.toFixed(2)}<br>
+    Z: ${p.z.toFixed(2)}<br><br>
+    <b>ROTATION</b><br>
+    X: ${THREE.MathUtils.radToDeg(r.x).toFixed(1)}°<br>
+    Y: ${THREE.MathUtils.radToDeg(r.y).toFixed(1)}°<br>
+    Z: ${THREE.MathUtils.radToDeg(r.z).toFixed(1)}°<br><br>
+    <b>SCALE</b><br>
+    X: ${s.x.toFixed(2)}<br>
+    Y: ${s.y.toFixed(2)}<br>
+    Z: ${s.z.toFixed(2)}
+  `;
+}
+
+function setTool(tool) {
+  currentTool = tool;
+
+  const modes = {
+    move: "translate",
+    rotate: "rotate",
+    scale: "scale"
+  };
+
+  if (modes[tool]) {
+    transform.setMode(modes[tool]);
+    transform.enabled = true;
+  }
+
+  document.querySelectorAll(".tools button").forEach(button => {
+    button.classList.remove("active-tool");
+    button.style.borderColor = "";
+  });
+
+  const button = document.getElementById(tool + "Tool");
+  if (button) {
+    button.classList.add("active-tool");
+    button.style.borderColor = "#ff9d35";
+  }
+
+  setStatus(tool.toUpperCase() + " tool");
+}
+
+function deleteSelected() {
+  if (!selectedObject) {
+    setStatus("Select an object first");
+    return;
+  }
+
+  transform.detach();
   scene.remove(selectedObject);
-  selectedObject.geometry.dispose();
-  selectedObject.material.dispose();
+
+  selectedObject.traverse(child => {
+    if (child.geometry) child.geometry.dispose();
+
+    if (child.material) {
+      if (Array.isArray(child.material)) {
+        child.material.forEach(material => material.dispose());
+      } else {
+        child.material.dispose();
+      }
+    }
+  });
 
   const index = objects.indexOf(selectedObject);
   if (index !== -1) objects.splice(index, 1);
 
   selectedObject = null;
   updateObjectInfo();
-  updateStatus("Object deleted");
+  setStatus("Object deleted");
 }
 
-// Tool selection
-function setTool(tool) {
-  currentTool = tool;
-  updateStatus(tool.toUpperCase() + " tool selected");
+document.getElementById("addCube")?.addEventListener("click", () => addObject("Cube"));
+document.getElementById("addSphere")?.addEventListener("click", () => addObject("Sphere"));
+document.getElementById("addCylinder")?.addEventListener("click", () => addObject("Cylinder"));
 
-  document.querySelectorAll(".tools button").forEach(button => {
-    button.style.borderColor = "";
-  });
+document.getElementById("moveTool")?.addEventListener("click", () => setTool("move"));
+document.getElementById("rotateTool")?.addEventListener("click", () => setTool("rotate"));
+document.getElementById("scaleTool")?.addEventListener("click", () => setTool("scale"));
+document.getElementById("deleteObject")?.addEventListener("click", deleteSelected);
 
-  const button = document.getElementById(tool + "Tool");
-  if (button) button.style.borderColor = "#8b75ff";
-}
-
-document.getElementById("addCube").addEventListener("click", () => {
-  addObject("Cube");
-});
-
-document.getElementById("addSphere").addEventListener("click", () => {
-  addObject("Sphere");
-});
-
-document.getElementById("addCylinder").addEventListener("click", () => {
-  addObject("Cylinder");
-});
-
-document.getElementById("moveTool").addEventListener("click", () => {
-  setTool("move");
-});
-
-document.getElementById("rotateTool").addEventListener("click", () => {
-  setTool("rotate");
-});
-
-document.getElementById("scaleTool").addEventListener("click", () => {
-  setTool("scale");
-});
-
-document.getElementById("deleteObject").addEventListener("click", deleteSelected);
-
-// Raycasting
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-function getIntersections(event) {
+function selectFromPointer(event) {
   const rect = renderer.domElement.getBoundingClientRect();
 
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
   raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(objects, false);
 
-  return raycaster.intersectObjects(objects, false);
+  if (hits.length) {
+    selectObject(hits[0].object);
+  } else {
+    selectObject(null);
+  }
 }
 
-// Touch and mouse transformations
-let draggingObject = false;
-let lastX = 0;
-let lastY = 0;
-let dragPlane = new THREE.Plane();
-let dragOffset = new THREE.Vector3();
-const dragPoint = new THREE.Vector3();
-const dragNormal = new THREE.Vector3(0, 0, 1);
+let pointerStart = null;
 
 renderer.domElement.addEventListener("pointerdown", event => {
   if (event.button !== 0) return;
 
-  const hits = getIntersections(event);
+  pointerStart = {
+    x: event.clientX,
+    y: event.clientY
+  };
+});
 
-  if (hits.length === 0) {
-    if (currentTool === "select") selectObject(null);
-    return;
-  }
+renderer.domElement.addEventListener("pointerup", event => {
+  if (!pointerStart) return;
 
-  const clickedObject = hits[0].object;
+  const distance = Math.hypot(
+    event.clientX - pointerStart.x,
+    event.clientY - pointerStart.y
+  );
 
-  if (clickedObject !== selectedObject) {
-    selectObject(clickedObject);
-  }
+  pointerStart = null;
 
-  if (currentTool === "select") return;
-
-  draggingObject = true;
-  lastX = event.clientX;
-  lastY = event.clientY;
-
-  controls.enabled = false;
-  renderer.domElement.setPointerCapture(event.pointerId);
-
-  if (currentTool === "move") {
-    camera.getWorldDirection(dragNormal);
-    dragPlane.setFromNormalAndCoplanarPoint(
-      dragNormal,
-      selectedObject.position
-    );
-
-    raycaster.setFromCamera(pointer, camera);
-
-    if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
-      dragOffset.copy(selectedObject.position).sub(dragPoint);
-    }
+  if (distance < 7 && !transform.dragging) {
+    selectFromPointer(event);
   }
 });
 
-renderer.domElement.addEventListener("pointermove", event => {
-  if (!draggingObject || !selectedObject) return;
-
-  const dx = event.clientX - lastX;
-  const dy = event.clientY - lastY;
-
-  lastX = event.clientX;
-  lastY = event.clientY;
-
-  if (currentTool === "move") {
-    const rect = renderer.domElement.getBoundingClientRect();
-
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(pointer, camera);
-
-    if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
-      selectedObject.position.copy(dragPoint).add(dragOffset);
-    }
-  }
-
-  if (currentTool === "rotate") {
-    selectedObject.rotation.y += dx * 0.01;
-    selectedObject.rotation.x += dy * 0.01;
-  }
-
-  if (currentTool === "scale") {
-    const amount = Math.exp((dx - dy) * 0.005);
-    selectedObject.scale.multiplyScalar(amount);
-    selectedObject.scale.clampScalar(0.05, 20);
-  }
-
-  updateObjectInfo();
+renderer.domElement.addEventListener("pointercancel", () => {
+  pointerStart = null;
 });
 
-function stopDragging(event) {
-  draggingObject = false;
-  controls.enabled = true;
-
-  if (renderer.domElement.hasPointerCapture(event.pointerId)) {
-    renderer.domElement.releasePointerCapture(event.pointerId);
-  }
-}
-
-renderer.domElement.addEventListener("pointerup", stopDragging);
-renderer.domElement.addEventListener("pointercancel", stopDragging);
-
-// Resize
 function resize() {
   const width = viewport.clientWidth;
   const height = viewport.clientHeight;
@@ -345,7 +281,6 @@ function resize() {
 
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
-
   renderer.setSize(width, height);
 }
 
@@ -353,13 +288,13 @@ const resizeObserver = new ResizeObserver(resize);
 resizeObserver.observe(viewport);
 resize();
 
-// Animation
+addObject("Cube", true);
+setTool("move");
+
 function animate() {
   requestAnimationFrame(animate);
-  controls.update();
+  orbit.update();
   renderer.render(scene, camera);
 }
 
 animate();
-
-updateStatus("Mobile 3D Studio ready");
