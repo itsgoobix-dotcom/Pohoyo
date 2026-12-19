@@ -3,10 +3,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17191f">
-  <title>Mobile 3D Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#17181b">
+  <title>Erzu - 3D Studio</title>
+
   <link rel="stylesheet" href="style.css">
+
   <script type="importmap">
   {
     "imports": {
@@ -18,33 +20,135 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">◈ Mobile 3D Studio</div>
-    <button id="addCube">＋ Cube</button>
-    <button id="addSphere">＋ Sphere</button>
-    <button id="addCylinder">＋ Cylinder</button>
+    <div class="brand">
+      <span class="brand-mark">E</span>
+      <span>ERZU</span>
+    </div>
+
+    <div class="workspace-label">
+      <span class="online-dot"></span>
+      3D Workspace
+    </div>
+
+    <div class="top-actions">
+      <span class="version-label">BETA</span>
+    </div>
   </header>
 
-  <main class="workspace">
-    <section class="viewport" id="viewport">
-      <div class="viewport-label">3D VIEWPORT</div>
-      <div class="hint">Drag to rotate · Pinch to zoom</div>
+  <main class="editor">
+    <section class="viewport-panel">
+      <div id="viewport">
+        <div class="viewport-info">
+          <span class="viewport-title">User Perspective</span>
+          <span id="status">Starting Erzu...</span>
+        </div>
+
+        <div class="axis-legend">
+          <span class="axis-x">X</span>
+          <span class="axis-y">Y</span>
+          <span class="axis-z">Z</span>
+        </div>
+      </div>
+
+      <aside class="left-toolbar tools">
+        <div class="toolbar-group">
+          <button id="selectTool" class="tool-button" title="Select" aria-label="Select">
+            <span>➤</span>
+          </button>
+          <button id="moveTool" class="tool-button active-tool" title="Move" aria-label="Move">
+            <span>✥</span>
+          </button>
+          <button id="rotateTool" class="tool-button" title="Rotate" aria-label="Rotate">
+            <span>⟳</span>
+          </button>
+          <button id="scaleTool" class="tool-button" title="Scale" aria-label="Scale">
+            <span>□</span>
+          </button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-group">
+          <button id="addCube" class="tool-button" title="Add Cube" aria-label="Add Cube">
+            <span>＋</span>
+          </button>
+          <button id="addSphere" class="tool-button" title="Add Sphere" aria-label="Add Sphere">
+            <span>◯</span>
+          </button>
+          <button id="addCylinder" class="tool-button" title="Add Cylinder" aria-label="Add Cylinder">
+            <span>⬭</span>
+          </button>
+          <button id="deleteObject" class="tool-button danger" title="Delete selected object" aria-label="Delete">
+            <span>▤</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="viewport-bottom-label">
+        <span>OBJECT MODE</span>
+        <span>·</span>
+        <span>ERZU 3D VIEW</span>
+      </div>
     </section>
 
-    <aside class="tools">
-      <h3>TOOLS</h3>
-      <button id="moveTool">↔ Move</button>
-      <button id="rotateTool">⟳ Rotate</button>
-      <button id="scaleTool">⤢ Scale</button>
-      <button id="deleteObject">✕ Delete</button>
-      <hr>
-      <h3>OBJECT</h3>
-      <div id="objectInfo">No object selected</div>
+    <aside class="right-panel">
+      <div class="panel-heading">
+        <span>SCENE</span>
+        <span class="panel-dot"></span>
+      </div>
+
+      <section class="panel-section">
+        <h2>ADD OBJECT</h2>
+        <div class="add-grid">
+          <button id="addCube" class="add-button" disabled>
+            <span class="add-icon">□</span>
+            Cube
+          </button>
+          <button id="addSphere" class="add-button" disabled>
+            <span class="add-icon">◯</span>
+            Sphere
+          </button>
+          <button id="addCylinder" class="add-button" disabled>
+            <span class="add-icon">⬭</span>
+            Cylinder
+          </button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>TRANSFORM</h2>
+        <div id="objectInfo" class="object-info">No object selected</div>
+      </section>
+
+      <section class="panel-section">
+        <h2>WORKSPACE</h2>
+        <div class="workspace-card">
+          <span class="workspace-icon">◆</span>
+          <div>
+            <strong>Scene Collection</strong>
+            <small>3D objects</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section coming-soon">
+        <h2>MORE TOOLS</h2>
+        <p>Modeling, materials, AI and export tools are coming to Erzu.</p>
+      </section>
     </aside>
   </main>
 
-  <footer>
-    <span id="status">Ready</span>
-    <span>Mobile 3D Studio · Alpha</span>
+  <footer class="timeline">
+    <div class="timeline-controls">
+      <span class="timeline-play">▶</span>
+      <span class="timeline-label">TIMELINE</span>
+    </div>
+
+    <div class="timeline-track">
+      <span class="frame-number">1</span>
+      <div class="timeline-line"></div>
+      <span class="frame-end">120</span>
+    </div>
   </footer>
 
   <script type="module" src="app.js"></script>
